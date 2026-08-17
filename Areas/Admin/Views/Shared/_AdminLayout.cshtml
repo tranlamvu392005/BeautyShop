@@ -1,0 +1,333 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Nav(string name) => currentController == name ? "active" : "";
+    var userRole = Context.Session.GetString("Role") ?? "";
+    var isAdmin = userRole == "Admin";
+    var isEmployee = userRole == "Employee";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - BeautyShop Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: #f1f5f9; margin: 0; padding: 0; overflow-x: hidden; }
+        a { text-decoration: none; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --green: #006E4A; --green-l: #009665; --green-d: #003d29;
+            --sidebar-bg: #0f172a; --sidebar-w: 250px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.07);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.11);
+            --transition: all 0.22s ease;
+            --hasaki-green: #006E4A; --hasaki-green-light: #009665;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .adm-sidebar {
+            width: var(--sidebar-w); min-height: 100vh; position: fixed; left: 0; top: 0; z-index: 1000;
+            background: linear-gradient(180deg, #0f172a 0%, #1a2744 100%);
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.22);
+        }
+        .sb-logo {
+            padding: 20px 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.07);
+            display: flex; align-items: center; gap: 11px;
+        }
+        .sb-logo-icon {
+            width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+            background: linear-gradient(135deg, #006E4A, #009665);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 1.15rem;
+        }
+        .sb-logo-name  { font-size: 1.05rem; font-weight: 900; color: #f8fafc; line-height: 1.2; }
+        .sb-logo-sub   { font-size: 10px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; }
+        .sb-section    { padding: 16px 18px 4px; font-size: 10px; font-weight: 900; color: #334155; text-transform: uppercase; letter-spacing: 1.2px; }
+        .sb-nav        { list-style: none; padding: 4px 10px; margin: 0; }
+        .sb-nav li     { margin-bottom: 2px; }
+        .sb-nav a {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
+            color: #94a3b8; font-size: 13.5px; font-weight: 700; transition: var(--transition);
+        }
+        .sb-nav a i  { font-size: 1rem; width: 18px; text-align: center; flex-shrink: 0; }
+        .sb-nav a:hover { background: rgba(255,255,255,0.08); color: #e2e8f0; }
+        .sb-nav a.active {
+            background: linear-gradient(135deg, #006E4A, #009665);
+            color: #fff; box-shadow: 0 3px 12px rgba(0,110,74,0.35);
+        }
+        .sb-footer {
+            padding: 14px 10px; border-top: 1px solid rgba(255,255,255,0.07); margin-top: auto;
+        }
+        .sb-user {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border-radius: 10px; background: rgba(255,255,255,0.06);
+        }
+        .sb-user-ava {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #006E4A, #009665);
+            display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem;
+        }
+        .sb-user-name { font-size: 13px; font-weight: 800; color: #e2e8f0; }
+        .sb-user-role { font-size: 10.5px; color: #475569; font-weight: 700; }
+
+        /* ===== MAIN CONTENT ===== */
+        .adm-main  { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+        .adm-topbar {
+            background: #fff; padding: 12px 26px; position: sticky; top: 0; z-index: 990;
+            border-bottom: 2px solid #f1f5f9; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }
+        .tb-title { font-size: 0.95rem; font-weight: 900; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+        .tb-sub   { font-size: 12px; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+        .tb-right { display: flex; align-items: center; gap: 12px; }
+        .tb-icon-btn {
+            width: 36px; height: 36px; border-radius: 9px; background: #f8fafc; border: 1.5px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            color: #64748b; font-size: 1rem; transition: var(--transition);
+        }
+        .tb-icon-btn:hover { background: var(--green); color: #fff; border-color: var(--green); }
+        .tb-user { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #334155; }
+        .tb-ava  {
+            width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #006E4A, #009665);
+            display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.8rem;
+        }
+        .adm-page { padding: 24px; flex: 1; }
+
+        /* ===== CARDS ===== */
+        .admin-card {
+            background: #fff; border-radius: 14px;
+            border: 1.5px solid #e8edf5;
+            box-shadow: var(--shadow-sm); overflow: hidden;
+        }
+        .admin-card-header {
+            padding: 15px 22px; border-bottom: 1.5px solid #f1f5f9;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        }
+        .admin-card-header h5 { font-size: 0.92rem; font-weight: 800; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 8px; }
+        .admin-card-body { padding: 22px; }
+
+        /* ===== TABLE ===== */
+        .admin-table { margin: 0; }
+        .admin-table th {
+            background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.8px; padding: 12px 18px;
+            border-color: #f1f5f9; white-space: nowrap; vertical-align: middle;
+        }
+        .admin-table td { padding: 12px 18px; vertical-align: middle; font-size: 13.5px; font-weight: 600; color: #334155; border-color: #f1f5f9; }
+        .admin-table tbody tr { transition: background 0.15s; }
+        .admin-table tbody tr:hover { background: #f8fafc; }
+
+        /* ===== BUTTONS ===== */
+        .btn-ap, .btn-as, .btn-ae, .btn-ad, .btn-aw {
+            display: inline-flex; align-items: center; gap: 6px;
+            border-radius: 10px; font-weight: 800; font-family: 'Nunito', sans-serif;
+            cursor: pointer; transition: var(--transition); border: none; outline: none;
+            padding: 9px 18px; font-size: 13.5px; text-decoration: none; white-space: nowrap;
+        }
+        /* Primary – green */
+        .btn-ap { background: linear-gradient(135deg, #006E4A, #009665); color: #fff !important; }
+        .btn-ap:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,110,74,0.28); color: #fff !important; }
+        /* Secondary – gray */
+        .btn-as { background: #f1f5f9; color: #475569 !important; }
+        .btn-as:hover { background: #e2e8f0; color: #1e293b !important; }
+        /* Edit – blue */
+        .btn-ae { background: #eff6ff; color: #2563eb !important; border: 1.5px solid #bfdbfe; }
+        .btn-ae:hover { background: #2563eb; color: #fff !important; border-color: #2563eb; }
+        /* Delete – red */
+        .btn-ad { background: #fff1f2; color: #dc2626 !important; border: 1.5px solid #fecdd3; }
+        .btn-ad:hover { background: #dc2626; color: #fff !important; border-color: #dc2626; }
+        /* Warning – amber */
+        .btn-aw { background: #fffbeb; color: #d97706 !important; border: 1.5px solid #fde68a; }
+        .btn-aw:hover { background: #d97706; color: #fff !important; border-color: #d97706; }
+
+        /* Small variant */
+        .btn-ap.sm, .btn-as.sm, .btn-ae.sm, .btn-ad.sm, .btn-aw.sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+
+        /* ===== BADGES ===== */
+        .bdg {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 800; white-space: nowrap;
+        }
+        .bdg::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+        .bdg-green  { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .bdg-red    { background: #fff1f2; color: #dc2626; border: 1px solid #fecdd3; }
+        .bdg-orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .bdg-blue   { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .bdg-purple { background: #fdf4ff; color: #9333ea; border: 1px solid #e9d5ff; }
+        .bdg-yellow { background: #fefce8; color: #ca8a04; border: 1px solid #fde047; }
+
+        /* ===== FORM ELEMENTS ===== */
+        .f-label { font-size: 11.5px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 7px; display: block; }
+        .f-ctrl {
+            border: 2px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;
+            font-size: 13.5px; font-weight: 600; font-family: 'Nunito', sans-serif;
+            color: #334155; width: 100%; background: #fff; transition: border-color 0.2s; display: block;
+        }
+        .f-ctrl:focus { border-color: #006E4A !important; box-shadow: 0 0 0 3px rgba(0,110,74,0.12) !important; outline: none; }
+        .form-control:focus, .form-select:focus { border-color: #006E4A !important; box-shadow: 0 0 0 3px rgba(0,110,74,0.12) !important; }
+
+        /* ===== PAGE HEADER ===== */
+        .page-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+        .page-hdr h2 { font-size: 1.35rem; font-weight: 900; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px; }
+        .ph-sub { font-size: 12.5px; color: #94a3b8; font-weight: 600; margin-top: 4px; }
+
+        /* ===== SEARCH BAR ===== */
+        .search-wrap { display: flex; border: 2px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
+        .search-wrap input { border: none; padding: 8px 14px; font-size: 13.5px; font-weight: 600; flex: 1; outline: none; font-family: 'Nunito', sans-serif; color: #334155; min-width: 200px; }
+        .search-wrap input::placeholder { color: #cbd5e1; }
+        .search-wrap button { background: #006E4A; color: #fff; border: none; padding: 8px 16px; font-size: 1rem; cursor: pointer; transition: var(--transition); }
+        .search-wrap button:hover { background: #003d29; }
+
+        /* ===== ALERTS ===== */
+        .alert-ok  { background: #f0fdf4; border: 1.5px solid #bbf7d0; color: #16a34a; border-radius: 10px; padding: 12px 18px; font-size: 13.5px; font-weight: 700; }
+        .alert-err { background: #fff1f2; border: 1.5px solid #fecdd3; color: #dc2626; border-radius: 10px; padding: 12px 18px; font-size: 13.5px; font-weight: 700; }
+        .alert-warn{ background: #fffbeb; border: 1.5px solid #fde68a; color: #b45309; border-radius: 10px; padding: 12px 18px; font-size: 13.5px; font-weight: 700; }
+
+        /* ===== STAT CARDS (for Dashboard) ===== */
+        .stat-card { background: #fff; border-radius: 16px; border: 1.5px solid #e8edf5; box-shadow: var(--shadow-sm); padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; transition: var(--transition); }
+        .stat-card::before { content: ''; position: absolute; left: 0; top: 0; width: 5px; height: 100%; border-radius: 16px 0 0 16px; }
+        .stat-card.s-blue::before   { background: linear-gradient(180deg,#38bdf8,#2563eb); }
+        .stat-card.s-green::before  { background: linear-gradient(180deg,#4ade80,#16a34a); }
+        .stat-card.s-orange::before { background: linear-gradient(180deg,#fb923c,#ea580c); }
+        .stat-card.s-red::before    { background: linear-gradient(180deg,#f87171,#dc2626); }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .stat-info h6 { color: #94a3b8; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+        .stat-info h2 { color: #0f172a; font-size: 2rem; font-weight: 900; margin: 0 0 4px; line-height: 1; }
+        .stat-info .si-sub { font-size: 12px; font-weight: 700; color: #94a3b8; }
+        .stat-info .si-sub.up { color: #16a34a; }
+        .stat-icon { width: 54px; height: 54px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+        .si-blue   { background: #eff6ff; color: #2563eb; }
+        .si-green  { background: #f0fdf4; color: #16a34a; }
+        .si-orange { background: #fff7ed; color: #ea580c; }
+        .si-red    { background: #fff1f2; color: #dc2626; }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 991px) {
+            .adm-sidebar { transform: translateX(-100%); }
+            .adm-main { margin-left: 0; }
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="adm-sidebar">
+    <div class="sb-logo">
+        <div class="sb-logo-icon"><i class="bi bi-bag-heart-fill"></i></div>
+        <div>
+            <div class="sb-logo-name">BeautyShop</div>
+            <div class="sb-logo-sub">@(isAdmin ? "Admin Panel" : "Staff Panel")</div>
+        </div>
+    </div>
+
+    <div class="sb-section">Tổng quan</div>
+    <ul class="sb-nav">
+        @if (isAdmin)
+        {
+            <li>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="@Nav("Dashboard")">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+            </li>
+        }
+        @if (isEmployee)
+        {
+            <li>
+                <a asp-area="Admin" asp-controller="EmployeeDashboard" asp-action="Index" class="@Nav("EmployeeDashboard")">
+                    <i class="bi bi-speedometer2"></i> Dashboard NV
+                </a>
+            </li>
+        }
+    </ul>
+
+    <div class="sb-section">Quản lý</div>
+    <ul class="sb-nav">
+        @if (isAdmin)
+        {
+            <li><a asp-area="Admin" asp-controller="Products"   asp-action="Index" class="@Nav("Products")">  <i class="bi bi-box-seam"></i> Sản phẩm</a></li>
+            <li><a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="@Nav("Categories")"><i class="bi bi-tags"></i> Danh mục</a></li>
+            <li><a asp-area="Admin" asp-controller="Brand"      asp-action="Index" class="@Nav("Brand")">     <i class="bi bi-award"></i> Thương hiệu</a></li>
+        }
+        <li><a asp-area="Admin" asp-controller="Orders"     asp-action="Index" class="@Nav("Orders")">    <i class="bi bi-receipt-cutoff"></i> Đơn hàng</a></li>
+        @if (isAdmin)
+        {
+            <li><a asp-area="Admin" asp-controller="Users"      asp-action="Index" class="@Nav("Users")">     <i class="bi bi-people"></i> Khách hàng</a></li>
+        }
+        <li><a asp-area="Admin" asp-controller="Reviews"    asp-action="Index" class="@Nav("Reviews")">   <i class="bi bi-star-half"></i> Đánh giá</a></li>
+        @if (isAdmin)
+        {
+            <li><a asp-area="Admin" asp-controller="Vouchers"   asp-action="Index" class="@Nav("Vouchers")">  <i class="bi bi-ticket-perforated"></i> Voucher</a></li>
+            <li><a asp-area="Admin" asp-controller="FlashSales" asp-action="Index" class="@Nav("FlashSales")"><i class="bi bi-lightning-charge-fill"></i> Flash Sale</a></li>
+        }
+        <li><a asp-area="Admin" asp-controller="Inventory"  asp-action="Index" class="@Nav("Inventory")"> <i class="bi bi-box-seam"></i> Kho hàng</a></li>
+    </ul>
+
+    @if (isAdmin)
+    {
+        <div class="sb-section">Nhân sự</div>
+        <ul class="sb-nav">
+            <li><a asp-area="Admin" asp-controller="Employees" asp-action="Index" class="@Nav("Employees")"><i class="bi bi-person-badge-fill"></i> Quản lý Nhân viên</a></li>
+        </ul>
+    }
+
+    <div class="sb-section">Hệ thống</div>
+    <ul class="sb-nav">
+        <li><a asp-area="" asp-controller="Home"    asp-action="Index"  target="_blank"><i class="bi bi-globe2"></i> Xem trang web</a></li>
+        <li><a asp-area="" asp-controller="Account" asp-action="Logout"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+    </ul>
+
+    <div class="sb-footer">
+        <div class="sb-user">
+            <div class="sb-user-ava"><i class="bi bi-person-fill"></i></div>
+            <div>
+                <div class="sb-user-name">@(Context.Session.GetString("FullName") ?? "User")</div>
+                <div class="sb-user-role">@(isAdmin ? "Quản trị viên" : "Nhân viên")</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="adm-main">
+    <!-- TOP BAR -->
+    <div class="adm-topbar">
+        <div>
+            <div class="tb-title">
+                <i class="bi bi-grid-3x3-gap" style="color:#006E4A;"></i>
+                @ViewData["Title"]
+            </div>
+            <div class="tb-sub">BeautyShop Admin · @DateTime.Now.ToString("dd/MM/yyyy")</div>
+        </div>
+        <div class="tb-right">
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="tb-icon-btn" target="_blank" title="Xem trang web">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+            <div class="tb-user">
+                <div class="tb-ava"><i class="bi bi-person-fill"></i></div>
+                @(Context.Session.GetString("FullName") ?? "Admin")
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <main class="adm-page">
+        @RenderBody()
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

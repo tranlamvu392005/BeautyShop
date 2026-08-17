@@ -1,0 +1,95 @@
+@model BeautyShop.Models.Voucher
+
+@{
+    ViewData["Title"] = "Tạo mã giảm giá mới";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid px-4 py-4" style="max-width: 760px;">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Mã giảm giá</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Tạo mới</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold text-dark"><i class="bi bi-plus-circle me-2 text-success"></i>Tạo mã giảm giá mới</h3>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3 fw-bold"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label asp-for="Code" class="form-label fw-semibold small text-secondary">Mã giảm giá (Ký hiệu nhập công khai) <span class="text-danger">*</span></label>
+                        <input asp-for="Code" class="form-control py-2 shadow-sm font-monospace" placeholder="Ví dụ: HASAKI20K, MUNGNAMMOI" required style="text-transform: uppercase;" />
+                        <span asp-validation-for="Code" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="DiscountType" class="form-label fw-semibold small text-secondary">Loại giảm giá <span class="text-danger">*</span></label>
+                        <select asp-for="DiscountType" class="form-select py-2 shadow-sm" required>
+                            <option value="Fixed">Giảm tiền mặt (VNĐ)</option>
+                            <option value="Percent">Giảm phần trăm (%)</option>
+                        </select>
+                        <span asp-validation-for="DiscountType" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="DiscountValue" class="form-label fw-semibold small text-secondary">Giá trị giảm <span class="text-danger">*</span></label>
+                        <input asp-for="DiscountValue" type="number" class="form-control py-2 shadow-sm" required />
+                        <span asp-validation-for="DiscountValue" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="MinOrderValue" class="form-label fw-semibold small text-secondary">Giá trị đơn tối thiểu (VNĐ) <span class="text-danger">*</span></label>
+                        <input asp-for="MinOrderValue" type="number" class="form-control py-2 shadow-sm" value="0" required />
+                        <span asp-validation-for="MinOrderValue" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MaxDiscountAmount" class="form-label fw-semibold small text-secondary">Giảm tối đa (VNĐ) (Cho %)</label>
+                        <input asp-for="MaxDiscountAmount" type="number" class="form-control py-2 shadow-sm" />
+                        <span asp-validation-for="MaxDiscountAmount" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="TotalUsageLimit" class="form-label fw-semibold small text-secondary">Giới hạn lượt dùng</label>
+                        <input asp-for="TotalUsageLimit" type="number" class="form-control py-2 shadow-sm" placeholder="Bỏ trống nếu không giới hạn" />
+                        <span asp-validation-for="TotalUsageLimit" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center mt-4 pt-2">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" checked="checked" value="true" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold small text-secondary ms-2">Kích hoạt mã ngay</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="StartDate" class="form-label fw-semibold small text-secondary">Ngày bắt đầu có hiệu lực <span class="text-danger">*</span></label>
+                        <input asp-for="StartDate" type="date" class="form-control py-2 shadow-sm" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        <span asp-validation-for="StartDate" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="EndDate" class="form-label fw-semibold small text-secondary">Ngày kết thúc (Hết hạn dùng) <span class="text-danger">*</span></label>
+                        <input asp-for="EndDate" type="date" class="form-control py-2 shadow-sm" value="@DateTime.Now.AddDays(30).ToString("yyyy-MM-dd")" required />
+                        <span asp-validation-for="EndDate" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-3 fw-medium">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-success px-5 rounded-3 fw-semibold shadow-sm">Lưu dữ liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

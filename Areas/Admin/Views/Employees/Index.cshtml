@@ -1,0 +1,101 @@
+@model List<BeautyShop.Models.User>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Nhân viên";
+}
+
+<div class="page-hdr d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Quản Lý Nhân Viên</h2>
+        <span class="ph-sub text-muted">Tổng số: @(Model?.Count ?? 0) nhân viên</span>
+    </div>
+    <a href="@Url.Action("Create", "Employees")" class="btn btn-ap">
+        <i class="bi bi-plus-lg"></i> Thêm nhân viên
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-ok mb-3">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="admin-card mb-4">
+    <div class="admin-card-header d-flex justify-content-between align-items-center">
+        <form method="get" action="@Url.Action("Index", "Employees")" class="search-wrap d-flex">
+            <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control me-2" placeholder="Tìm kiếm nhân viên..." />
+            <button type="submit" class="btn btn-as">Tìm kiếm</button>
+        </form>
+    </div>
+    <div class="admin-card-body p-0">
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="admin-table table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Phân quyền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Select((value, i) => new { i, value }))
+                        {
+                            <tr>
+                                <td>@(item.i + 1)</td>
+                                <td>@item.value.FullName</td>
+                                <td>@item.value.Email</td>
+                                <td>@item.value.PhoneNumber</td>
+                                <td>
+                                    <span class="badge bg-secondary">@(item.value.Role?.Name ?? "N/A")</span>
+                                </td>
+                                <td>
+                                    @if (item.value.IsActive)
+                                    {
+                                        <span class="bdg-green">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="bdg-red">Đã khóa</span>
+                                    }
+                                </td>
+                                <td>@item.value.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end">
+                                    <a href="@Url.Action("Edit", "Employees", new { id = item.value.Id })" class="btn btn-ae sm" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="@Url.Action("Detail", "Employees", new { id = item.value.Id })" class="btn btn-as sm" title="Chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form method="post" action="@Url.Action("ToggleStatus", "Employees", new { id = item.value.Id })" class="d-inline">
+                                        @if (item.value.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-aw sm" title="Khóa">Khóa</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-ap sm" title="Mở khóa">Mở khóa</button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-4 text-center text-muted">
+                <p class="mb-0">Không có nhân viên nào.</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,150 @@
+﻿@model BeautyShop.Models.Product
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid px-4 py-4" style="max-width: 960px;">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Sản phẩm</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Thêm mới</li>
+            </ol>
+        </nav>
+        <h3 class="fw-bold text-dark"><i class="bi bi-plus-circle me-2 text-success"></i>Thêm sản phẩm mới</h3>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3 fw-bold"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold small text-secondary">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control py-2 shadow-sm" placeholder="Nhập tên sản phẩm đầy đủ..." required />
+                    <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label fw-semibold small text-secondary">Danh mục ngành hàng <span class="text-danger">*</span></label>
+                        <select asp-for="CategoryId" class="form-select py-2 shadow-sm" asp-items="ViewBag.CategoryId" required>
+                            <option value="">-- Chọn danh mục phụ trách --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="BrandId" class="form-label fw-semibold small text-secondary">Thương hiệu nhãn hàng <span class="text-danger">*</span></label>
+                        <select asp-for="BrandId" class="form-select py-2 shadow-sm" asp-items="ViewBag.BrandId" required>
+                            <option value="">-- Chọn thương hiệu sản xuất --</option>
+                        </select>
+                        <span asp-validation-for="BrandId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="p-3 mb-4 rounded-3" style="background-color: #f8f9fa; border: 1px solid #e2e8f0;">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-tags-fill me-2 text-primary"></i>Thiết lập giá & Khuyến mãi (Biến thể mặc định)</h6>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small text-secondary">Giá ban đầu (Giá gốc/Chưa giảm) <span class="text-danger">*</span></label>
+                            <div class="input-group shadow-sm">
+                                <input type="number" id="inputOriginalPrice" name="OriginalPrice" class="form-control py-2" value="0" min="0" placeholder="Ví dụ: 200000" />
+                                <span class="input-group-text bg-white text-muted">đ</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small text-secondary">Nhập % Giảm giá mong muốn</label>
+                            <div class="input-group shadow-sm">
+                                <input type="number" id="inputDiscountPercent" class="form-control py-2" value="0" min="0" max="100" placeholder="Ví dụ: 10" />
+                                <span class="input-group-text bg-white text-muted">%</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold small text-secondary">Giá bán thực tế (Sau khi giảm) <span class="text-danger">*</span></label>
+                            <div class="input-group shadow-sm">
+                                <input type="number" id="inputRetailPrice" name="RetailPrice" class="form-control py-2 text-danger fw-bold" value="0" min="0" placeholder="Ví dụ: 180000" />
+                                <span class="input-group-text bg-white text-muted">đ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <small class="text-muted d-block mt-2 fst-italic"><i class="bi bi-info-circle me-1"></i>Mẹo: Nhập "Giá ban đầu" và "% Giảm giá", hệ thống tự động tính toán ra "Giá bán thực tế".</small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ThumbnailUrl" class="form-label fw-semibold small text-secondary">Đường dẫn ảnh đại diện sản phẩm (URL)</label>
+                    <input asp-for="ThumbnailUrl" class="form-control py-2 shadow-sm" placeholder="https://example.com/image.jpg" />
+                    <span asp-validation-for="ThumbnailUrl" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold small text-secondary">Mô tả chi tiết công dụng</label>
+                    <textarea asp-for="Description" class="form-control shadow-sm" rows="4" placeholder="Nhập nội dung mô tả chi tiết công dụng sản phẩm tại đây..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Ingredients" class="form-label fw-semibold small text-secondary"><i class="bi bi-flask me-1 text-success"></i>Thành phần đầy đủ (Ingredients)</label>
+                        <textarea asp-for="Ingredients" class="form-control shadow-sm" rows="5" placeholder="Ví dụ: Water, Glycerin, Niacinamide, Zinc PCA..."></textarea>
+                        <span asp-validation-for="Ingredients" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HowToUse" class="form-label fw-semibold small text-secondary"><i class="bi bi-hand-index-thumb me-1 text-primary"></i>Hướng dẫn sử dụng (How to use)</label>
+                        <textarea asp-for="HowToUse" class="form-control shadow-sm" rows="5" placeholder="Ví dụ: Lấy lượng gel vừa đủ tạo bọt, thoa đều lên mặt sau đó rửa sạch..."></textarea>
+                        <span asp-validation-for="HowToUse" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch p-0 ps-5 mt-2">
+                        <input class="form-check-input" type="checkbox" role="switch" asp-for="IsActive" checked />
+                        <label class="form-check-label fw-semibold text-dark ps-2" asp-for="IsActive">Kích hoạt mở bán công khai ngay lập tức</label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-3 fw-medium">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-success px-5 rounded-3 fw-semibold shadow-sm">Lưu dữ liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Tự động tính toán giá tiền khi người dùng gõ thông số
+            $('#inputOriginalPrice, #inputDiscountPercent').on('input', function() {
+                let originalPrice = parseFloat($('#inputOriginalPrice').val()) || 0;
+                let discountPercent = parseFloat($('#inputDiscountPercent').val()) || 0;
+
+                if (discountPercent > 0 && originalPrice > 0) {
+                    let retailPrice = originalPrice - (originalPrice * (discountPercent / 100));
+                    $('#inputRetailPrice').val(Math.round(retailPrice));
+                } else if (discountPercent === 0) {
+                    $('#inputRetailPrice').val(originalPrice);
+                }
+            });
+
+            // Ngược lại: Nếu tự gõ thẳng Giá bán thực tế, tính ngược lại % giảm giá
+            $('#inputRetailPrice').on('input', function() {
+                let originalPrice = parseFloat($('#inputOriginalPrice').val()) || 0;
+                let retailPrice = parseFloat($('#inputRetailPrice').val()) || 0;
+
+                if (originalPrice > retailPrice && originalPrice > 0) {
+                    let percent = ((originalPrice - retailPrice) / originalPrice) * 100;
+                    $('#inputDiscountPercent').val(Math.round(percent));
+                } else {
+                    $('#inputDiscountPercent').val(0);
+                }
+            });
+        });
+    </script>
+}
